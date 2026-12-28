@@ -105,12 +105,12 @@ export const Dashboard: React.FC = () => {
           </div>
           <button className="btn btn-secondary" onClick={handleLogout} id="dashboard-logout">
             Sign Out
-          </button>
-        </div>
-      </div>
+                    </button>
+                  </div>
+                </div>
 
       {/* Quick Actions */}
-      <div>
+                      <div>
         <h2 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           Quick Actions
         </h2>
@@ -122,7 +122,7 @@ export const Dashboard: React.FC = () => {
           }}
         >
           {roleConfig.actions.map((action, i) => (
-            <button
+                    <button
               key={i}
               className="card"
               style={{
@@ -150,10 +150,10 @@ export const Dashboard: React.FC = () => {
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 Coming in next phase →
               </div>
-            </button>
-          ))}
-        </div>
-      </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
       {/* Platform Status */}
       <div className="card">
@@ -172,11 +172,11 @@ export const Dashboard: React.FC = () => {
               <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{label}</span>
               <span className={`status-badge ${status}`} style={{ fontSize: '0.72rem' }}>
                 {status === 'ok' ? '● Online' : '● Pending'}
-              </span>
-            </div>
+                      </span>
+                    </div>
           ))}
-        </div>
-      </div>
+            </div>
+          </div>
     </div>
   );
 };
