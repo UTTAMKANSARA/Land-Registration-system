@@ -1,2 +1,0 @@
-// Validators placeholder
-module.exports = {};

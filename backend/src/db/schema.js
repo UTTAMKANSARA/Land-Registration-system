@@ -7,11 +7,15 @@ export const users = pgTable("users", {
 
   email: varchar("email", { length: 255 }).notNull().unique(),
 
-  mobile: varchar("mobile", { length: 15 }).notNull().unique(),
+  mobile: varchar("mobile", { length: 15 }).unique(),
 
   aadhaarHash: varchar("aadhaar_hash", { length: 64 }).unique(),
 
-  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  passwordHash: varchar("password_hash", { length: 255 }),
+
+  googleId: varchar("google_id", { length: 255 }),
+
+  authProvider: varchar("auth_provider", { length: 50 }).default("local"),
 
   role: varchar("role", { length: 30 }).notNull().default("CITIZEN"),
 

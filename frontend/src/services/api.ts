@@ -6,6 +6,7 @@ const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
 export const apiClient: AxiosInstance = axios.create({
   baseURL,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
   timeout: 10000,
 });
 
@@ -37,8 +38,7 @@ export async function fetchHealthCheck() {
 }
 
 // =============================================
-// MOCK AUTH — simulates backend responses
-// Replace these with real API calls once backend auth is ready.
+// Auth API
 // =============================================
 
 export async function login(payload: LoginRequest): Promise<AuthResponse> {
@@ -86,8 +86,8 @@ export async function signup(payload: SignupRequest): Promise<AuthResponse> {
     const response = await apiClient.post('/auth/register', {
       name: payload.fullName,
       email: payload.email,
-      mobile: payload.phone || `99${Math.floor(10000000 + Math.random() * 90000000)}`, 
-      aadhaar: payload.aadhaarId || `${Math.floor(100000000000 + Math.random() * 900000000000)}`, 
+      ...(payload.phone ? { mobile: payload.phone } : {}),
+      ...(payload.aadhaarId ? { aadhaar: payload.aadhaarId } : {}),
       password: payload.password,
     });
 
@@ -132,6 +132,7 @@ export async function signup(payload: SignupRequest): Promise<AuthResponse> {
 }
 
 export function logout(): void {
+  apiClient.post('/auth/logout').catch(() => {});
   localStorage.removeItem('elr_access_token');
   localStorage.removeItem('elr_refresh_token');
   localStorage.removeItem('elr_user');

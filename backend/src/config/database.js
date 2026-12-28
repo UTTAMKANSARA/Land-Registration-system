@@ -1,6 +1,20 @@
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
+import { env } from "./env.js";
 
-const client = postgres(process.env.DATABASE_URL || "postgresql://elandregistry:development_password@localhost:5432/elandregistry");
+const client = postgres(env.databaseUrl);
 
 export const db = drizzle(client);
+
+export async function checkDatabaseConnection() {
+  try {
+    await client`SELECT 1`;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function closeDatabaseConnection() {
+  await client.end({ timeout: 5 });
+}
