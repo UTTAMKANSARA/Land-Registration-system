@@ -1,2 +1,0 @@
-// Repositories placeholder
-module.exports = {};

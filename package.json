@@ -16,9 +16,9 @@
     "format:check": "npm run format:check --prefix backend && npm run format:check --prefix frontend",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
-    "prisma:generate": "npm run prisma:generate --prefix backend",
-    "prisma:migrate": "npm run prisma:migrate --prefix backend",
-    "prisma:studio": "npm run prisma:studio --prefix backend"
+    "db:push": "npm run db:push --prefix backend",
+    "db:generate": "npm run db:generate --prefix backend",
+    "db:studio": "npm run db:studio --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
