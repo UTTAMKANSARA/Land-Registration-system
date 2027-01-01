@@ -1,0 +1,3 @@
+ALTER TABLE "documents" ADD COLUMN "other_document_name" varchar(150);--> statement-breakpoint
+ALTER TABLE "documents" ADD COLUMN "description" text;--> statement-breakpoint
+ALTER TABLE "documents" ADD CONSTRAINT "documents_other_name_chk" CHECK (("documents"."document_type" = 'OTHER' AND "documents"."other_document_name" IS NOT NULL AND length(trim("documents"."other_document_name")) > 0) OR ("documents"."document_type" <> 'OTHER' AND "documents"."other_document_name" IS NULL));
