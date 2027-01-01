@@ -2,10 +2,12 @@ import { Router } from 'express';
 import { checkDatabaseConnection } from '../db/client.js';
 import { sendError, sendSuccess } from '../utils/api-response.js';
 import authRoutes from './auth.routes.js';
+import propertyRoutes from '../modules/properties/property.routes.js';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/properties', propertyRoutes);
 
 router.get('/health', (_req, res) => {
   sendSuccess(res, 'eLand backend is running', {
