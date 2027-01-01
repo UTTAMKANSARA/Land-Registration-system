@@ -66,6 +66,20 @@ const envSchema = z
     ),
     SMTP_USER: optionalNonEmptyString,
     SMTP_PASSWORD: optionalNonEmptyString,
+
+    // Document Storage Configuration
+    DOCUMENT_STORAGE_PROVIDER: z.enum(['LOCAL', 'PRIVATE_STORAGE', 'IPFS']).default('LOCAL'),
+    DOCUMENT_STORAGE_PATH: z.string().min(1).default('./private-storage'),
+    DOCUMENT_MAX_FILE_SIZE: z.coerce
+      .number()
+      .int()
+      .min(1024)
+      .max(50 * 1024 * 1024)
+      .default(10 * 1024 * 1024), // 10 MiB default
+    DOCUMENT_ALLOWED_MIME_TYPES: z
+      .string()
+      .min(1)
+      .default('application/pdf,image/jpeg,image/png'),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production') {

@@ -1,10 +1,113 @@
 import { z } from 'zod';
-import { documentTypeEnum, storageProviderEnum } from '../db/schema/enums.js';
+import {
+  documentTypeEnum,
+  documentVerificationStatusEnum,
+  storageProviderEnum,
+} from '../db/schema/enums.js';
 
 export const MAX_OTHER_DOCUMENT_NAME_LENGTH = 150;
 
 export const documentTypeValues = documentTypeEnum.enumValues;
+export const documentVerificationStatusValues = documentVerificationStatusEnum.enumValues;
 export const storageProviderValues = storageProviderEnum.enumValues;
+
+export const documentIdParamSchema = z.object({
+  documentId: z.string().uuid('documentId must be a valid UUID'),
+});
+
+/**
+ * Strict schema for multipart upload metadata fields.
+ * Rejects client-supplied protected metadata (uploadedBy, sha256Hash, storageReference,
+ * storageProvider, verificationStatus).
+ */
+export const documentUploadMetadataSchema = z
+  .object({
+    documentType: z.enum(documentTypeValues, {
+      errorMap: () => ({
+        message: `documentType must be one of: ${documentTypeValues.join(', ')}`,
+      }),
+    }),
+    otherDocumentName: z
+      .string()
+      .optional()
+      .nullable()
+      .transform((value) => (typeof value === 'string' ? value.trim() : value)),
+    description: z
+      .string()
+      .optional()
+      .nullable()
+      .transform((value) => {
+        if (typeof value !== 'string') {
+          return null;
+        }
+        const trimmed = value.trim();
+        return trimmed.length > 0 ? trimmed : null;
+      }),
+    transferId: z.string().uuid('transferId must be a valid UUID').optional().nullable(),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.documentType === 'OTHER') {
+      if (!data.otherDocumentName || data.otherDocumentName.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['otherDocumentName'],
+          message: 'otherDocumentName is required when documentType is OTHER',
+        });
+        return;
+      }
+
+      if (data.otherDocumentName.length > MAX_OTHER_DOCUMENT_NAME_LENGTH) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['otherDocumentName'],
+          message: `otherDocumentName must not exceed ${MAX_OTHER_DOCUMENT_NAME_LENGTH} characters`,
+        });
+      }
+    }
+  })
+  .transform((data) => ({
+    documentType: data.documentType,
+    otherDocumentName: data.documentType === 'OTHER' ? (data.otherDocumentName ?? null) : null,
+    description: data.description ?? null,
+    transferId: data.transferId ?? null,
+  }));
+
+export const listDocumentsQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+    documentType: z.enum(documentTypeValues).optional(),
+    verificationStatus: z.enum(documentVerificationStatusValues).optional(),
+    transferId: z.string().uuid('transferId must be a valid UUID').optional(),
+  })
+  .strict();
+
+export const verifyDocumentSchema = z
+  .object({
+    verificationStatus: z.enum(['VERIFIED', 'REJECTED'], {
+      errorMap: () => ({
+        message: 'verificationStatus must be either VERIFIED or REJECTED',
+      }),
+    }),
+    remarks: z
+      .string()
+      .trim()
+      .max(1000, 'remarks must not exceed 1000 characters')
+      .optional()
+      .nullable()
+      .transform((value) => (value && value.length > 0 ? value : null)),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.verificationStatus === 'REJECTED' && !data.remarks) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['remarks'],
+        message: 'A rejection reason (remarks) is required when rejecting a document',
+      });
+    }
+  });
 
 export const documentMetadataSchema = z
   .object({
